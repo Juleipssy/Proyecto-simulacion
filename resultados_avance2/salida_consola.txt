@@ -1,0 +1,54 @@
+AVANCE 2 — Navier–Stokes 2D, Newton–Raphson, malla 100x10 (101x11 nodos), h = 1, nu = 1, grad P = 0
+N = 2222 ecuaciones no lineales;  tolerancia ||F||_inf < 1.0e-14  (eps maquina = 2.22e-16)
+
+[0] VERIFICACIONES
+  (a) residuo vectorizado vs 18 ecuaciones de los 9 casos : max|dif| = 2.22e-16
+  (b) Jacobiano analitico vs diferencias finitas          : error relativo max = 3.33e-11
+
+=== ESCENARIO: principal (entrada Vx=1.0, Vy=0.2) ===
+    entrada exterior: Vx = 1.0, Vy = 0.2;  paredes y salida (exterior) = 0
+    Inicializacion por gradiente: Vx0 1.00->0.00,  Vy0 0.20->0.00   ||F(z0)||_inf = 2.762e-01
+    Metodo A: 5 iteraciones, convergio = True, ||F||_inf final = 2.41e-16, tiempo total Newton = 4.960 s
+    Metodo B: 5 iteraciones, convergio = True, ||F||_inf final = 1.80e-16, tiempo total Newton = 0.013 s
+    max|zA - zB| = 6.11e-16
+    Solucion: max Vx = 0.984635  min Vx = 4.160e-12  max|Vy| = 1.969e-01  max|div| = 3.573e-01
+
+    Metodo A (inversa) — k   ||F(z_k-1)||inf   ||dz_k||inf    ||F(z_k)||inf    ||F(z_k)||_2
+    1       2.762e-01     7.803e-01       2.636e-02      1.370e-01
+    2       2.636e-02     2.119e-01       7.540e-04      5.903e-03
+    3       7.540e-04     2.302e-02       1.962e-05      1.001e-04
+    4       1.962e-05     2.586e-04       3.696e-09      1.386e-08
+    5       3.696e-09     2.663e-08       2.411e-16      7.732e-16
+
+=== ESCENARIO: alterno (entrada horizontal, Vy de entrada = 0) ===
+    entrada exterior: Vx = 1.0, Vy = 0.0;  paredes y salida (exterior) = 0
+    Inicializacion por gradiente: Vx0 1.00->0.00,  Vy0 0.20->0.00   ||F(z0)||_inf = 2.762e-01
+    Metodo A: 5 iteraciones, convergio = True, ||F||_inf final = 2.06e-16, tiempo total Newton = 4.368 s
+    Metodo B: 5 iteraciones, convergio = True, ||F||_inf final = 1.77e-16, tiempo total Newton = 0.013 s
+    max|zA - zB| = 4.44e-16
+    Solucion: max Vx = 0.985741  min Vx = 4.337e-12  max|Vy| = 3.315e-17  max|div| = 2.891e-01
+
+    Metodo A (inversa) — k   ||F(z_k-1)||inf   ||dz_k||inf    ||F(z_k)||inf    ||F(z_k)||_2
+    1       2.762e-01     7.899e-01       2.617e-02      1.574e-01
+    2       2.617e-02     2.071e-01       6.108e-04      4.823e-03
+    3       6.108e-04     2.235e-02       1.605e-05      7.797e-05
+    4       1.605e-05     2.409e-04       3.063e-09      1.161e-08
+    5       3.063e-09     2.336e-08       2.064e-16      6.941e-16
+
+[3] EXPERIMENTO DE COSTO DEL PASO DE NEWTON (Jacobiano en z0, N = 2222)
+    nnz(J) = 12884  (densidad 0.2610%);  ancho de banda tras reordenar por nodos = 22
+    LU de B realmente sin pivoteo (perm_r = identidad): True
+
+    Metodo                        tiempo [s]   FLOPs        memoria [MB]   GFLOP/s efectivos
+    A  inversa LAPACK + matvec    6.5074e-01   2.195e+10        79.00      33.73
+    B  LU sin pivoteo (disperso)  7.5151e-03   2.376e+06         1.22       0.32
+       (B: factorizar 7.075e-03 s + resolver 2.614e-04 s;  nnz(L)=50663, nnz(U)=50663)
+    C  (ref.) LU denso LAPACK     1.6044e+00   7.324e+09        39.50       4.56
+    razon A/C (inversa vs resolver, ambos densos): tiempo = 0.4x   FLOPs = 3.0x
+    razon C/B (denso vs disperso, ambos LU)      : tiempo = 213.5x   FLOPs = 3083x
+    razon A/B:  tiempo = 86.6x   FLOPs = 9240.5x   memoria = 65.0x
+    ambos pasos coinciden: max|dzA - dzB| / max|dz| = 2.85e-15
+    LU sin pivoteo vs con pivoteo: diferencia relativa = 1.99e-15
+    dominancia diagonal por filas (J en z0): debil 19.8%, estricta 19.8%, min(|Jii| - sum|Jij|) = -0.003
+    pivote minimo |u_kk| = 0.802,  factor de crecimiento max|U|/max|J| = 1.00,  cond_2(J) = 119.7
+    dominancia diagonal por filas (J en la solucion): debil 26.0%, min(|Jii| - sum|Jij|) = -0.088

@@ -16,7 +16,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
 
-
+#Parametros 
 NX, NY = 100, 10                  
 nx, ny = NX + 1, NY + 1           
 n = nx * ny                       
@@ -26,6 +26,7 @@ C = H / (8.0 * NU)
 TOL_DEF = 1e-14                   
 MAXIT = 100
 
+#Orden intercalado, se usa solo para el metodo B
 PERM = np.empty(N, dtype=int)
 PERM[0::2] = np.arange(n)
 PERM[1::2] = n + np.arange(n)
@@ -34,11 +35,12 @@ PERM[1::2] = n + np.arange(n)
 class Frontera:
     """Valores conocidos del vecino exterior (fuera del dominio)."""
     def __init__(self, uin, vyin):
-        self.uin = uin      
-        self.vyin = vyin    
+        self.uin = uin      #Velocidad en x del vecino exterior izquierdo, es la entrada
+        self.vyin = vyin    #Velocidad en y del vecino exterior izquierdo, es la entrada
+        #Los vecinoes exteriores derecho, superior e inferior son 0, son las paredes y la salida
         
 
-
+#Residuo y Jacobiano 
 def desempaquetar(z):
     return z[:n].reshape(nx, ny), z[n:].reshape(nx, ny)
 
@@ -79,13 +81,15 @@ def jacobiano(z, bc):
             rows.append(r.ravel()); cols.append(c.ravel()); vals.append(v.ravel())
         else:
             rows.append(r[mask]); cols.append(c[mask]); vals.append(v[mask])
-
+    
+    #Filas de F^x (indice k)
     add(k, k,     1.0 + C * (Ex - Wx))              
     add(k, n + k, C * (Nx_ - Sx))                   
     add(k, k + ny, -0.25 + C * Vx, hayE)            
     add(k, k - ny, -0.25 - C * Vx, hayW)            
     add(k, k + 1,  -0.25 + C * Vy, hayN)            
-    add(k, k - 1,  -0.25 - C * Vy, hayS)            
+    add(k, k - 1,  -0.25 - C * Vy, hayS)
+    #Filas de F^y (indice n + k)            
     add(n + k, n + k, 1.0 + C * (Ny_ - Sy))         
     add(n + k, k,     C * (Ey - Wy))                
     add(n + k, n + k + ny, -0.25 + C * Vx, hayE)    
@@ -100,7 +104,7 @@ def divergencia(Vx, Vy, bc):
     _, _, Ny_, Sy = vecinos(Vy, bc.vyin)
     return 0.5 * (Ex - Wx) + 0.5 * (Ny_ - Sy)
 
-
+#Los 9 casos escritos, para verificar que el residuo es el mismo que el del sistema
 def rhs_9_casos(A, Vx, Vy, i, j):
 
     vx, vy = Vx[i, j], Vy[i, j]
@@ -108,23 +112,23 @@ def rhs_9_casos(A, Vx, Vy, i, j):
     W = A[i - 1, j] if i > 0 else 0.0
     Nn = A[i, j + 1] if j < NY else 0.0
     S = A[i, j - 1] if j > 0 else 0.0
-    if 0 < i < NX and 0 < j < NY:      
+    if 0 < i < NX and 0 < j < NY:      #caso 1 interior
         return 0.25 * (E + W + Nn + S) - 0.125 * (vx * (E - W) + vy * (Nn - S))
-    if 0 < i < NX and j == 0:          
+    if 0 < i < NX and j == 0:          #caso 2 borde inferior
         return 0.25 * (E + W + Nn) - 0.125 * (vx * (E - W) + vy * Nn)
-    if 0 < i < NX and j == NY:         
+    if 0 < i < NX and j == NY:         #caso 3 borde superior
         return 0.25 * (E + W + S) - 0.125 * (vx * (E - W) - vy * S)
-    if i == 0 and 0 < j < NY:          
+    if i == 0 and 0 < j < NY:          #caso 4 borde izquierdo
         return 0.25 * (E + Nn + S) - 0.125 * (vx * E + vy * (Nn - S))
-    if i == NX and 0 < j < NY:         
+    if i == NX and 0 < j < NY:         #caso 5 borde derecho
         return 0.25 * (W + Nn + S) - 0.125 * (-vx * W + vy * (Nn - S))
-    if i == 0 and j == 0:              
+    if i == 0 and j == 0:              #caso 6 esquina inferior izquierda
         return 0.25 * (E + Nn) - 0.125 * (vx * E + vy * Nn)
-    if i == NX and j == 0:             
+    if i == NX and j == 0:             #caso 7 esquina inferior derecha 
         return 0.25 * (W + Nn) - 0.125 * (-vx * W + vy * Nn)
-    if i == 0 and j == NY:             
+    if i == 0 and j == NY:             #caso 8 esquina superior izquierda 
         return 0.25 * (E + S) - 0.125 * (vx * E - vy * S)
-    return 0.25 * (W + S) - 0.125 * (-vx * W - vy * S)      
+    return 0.25 * (W + S) - 0.125 * (-vx * W - vy * S)      #caso 9 esquina superior derecha
 
 
 def verificaciones(log):
@@ -156,14 +160,14 @@ def verificaciones(log):
     log(f"  (b) Jacobiano analitico vs diferencias finitas          : error relativo max = {res['err_jacobiano']:.2e}")
     return res
 
-
+#Inicializacion por gradiente fisico
 def inicializar(vx_ent, vy_ent):
     col = 1.0 - np.arange(nx) / NX                    
-    Vx0 = vx_ent * np.tile(col[:, None], (1, ny))    
-    Vy0 = vy_ent * np.tile(col[:, None], (1, ny))     
+    Vx0 = vx_ent * np.tile(col[:, None], (1, ny))    #Matriz 2d para Vx 
+    Vy0 = vy_ent * np.tile(col[:, None], (1, ny))    #Matriz 2d para Vy
     return Vx0, Vy0
 
-
+#Metodo para el paso de newton 
 def paso_A_inversa(J, F):
     Jinv = sla.inv(J.toarray())
     return -(Jinv @ F)
@@ -210,7 +214,7 @@ def newton(z0, bc, metodo, tol, maxit=MAXIT):
     convergio = bool(np.linalg.norm(F, np.inf) < tol)
     return dict(z=z, filas=filas, historia=historia, convergio=convergio, t_total=t_total, F_final=float(np.linalg.norm(F, np.inf)))
 
-
+#Costo: tiempos, FLOPS, memoria
 def mediana_tiempo(fn, rep=5):
     ts = []
     for _ in range(rep):
@@ -267,6 +271,7 @@ def experimento_costo(J, F, log):
     out["cond2"] = float(np.linalg.cond(J.toarray()))
     return out
 
+#Mapas
 def _mapa(ax, campo, titulo, cmap, norm=None, etiqueta="", vmin=None, vmax=None):
     im = ax.imshow(campo.T, origin="lower", cmap=cmap, norm=norm, vmin=None if norm else vmin,
                    vmax=None if norm else vmax, aspect="equal", extent=(-0.5, nx - 0.5, -0.5, ny - 0.5),
@@ -358,7 +363,7 @@ def fig_costo(c, ruta):
             ax.text(r.get_x() + r.get_width() / 2, v * 1.2, f"{v:.2e}", ha="center", fontsize=9)
     fig.tight_layout(); fig.savefig(os.path.join(ruta, "fig_costo_metodos.png"), dpi=170); plt.close(fig)
 
-
+#Programa principal
 def correr_escenario(nombre, vx_ent, vy_ent, uin, vyin, tol, ruta, log, completo):
     log(f"\n=== ESCENARIO: {nombre} ===")
     log(f"    entrada exterior: Vx = {uin}, Vy = {vyin};  paredes y salida (exterior) = 0")
@@ -375,12 +380,13 @@ def correr_escenario(nombre, vx_ent, vy_ent, uin, vyin, tol, ruta, log, completo
             f"tiempo total Newton = {r['t_total']:.3f} s")
     dif = float(np.abs(resA["z"] - resB["z"]).max())
     log(f"    max|zA - zB| = {dif:.2e}")
-    Vx, Vy = desempaquetar(resA["z"])     
+    Vx, Vy = desempaquetar(resA["z"])     #Resultado de la inversa
     log(f"    Solucion: max Vx = {Vx.max():.6f}  min Vx = {Vx.min():.3e}  max|Vy| = {np.abs(Vy).max():.3e}  "
         f"max|div| = {np.abs(divergencia(Vx, Vy, bc)).max():.3e}")
     log("\n    Metodo A (inversa) — k   ||F(z_k-1)||inf   ||dz_k||inf    ||F(z_k)||inf    ||F(z_k)||_2")
     for f in resA["filas"]:
         log(f"   {f['k']:2d}   {f['F_antes']:13.3e}   {f['dz_inf']:11.3e}   {f['F_inf']:13.3e}   {f['F_2']:12.3e}")
+    #Orden de convergencia estimado
     zs = resA["z"]
     errs = [np.abs(h - zs).max() for h in resA["historia"]]
     ordenes = []
