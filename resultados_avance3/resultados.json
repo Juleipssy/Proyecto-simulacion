@@ -1,0 +1,520 @@
+{
+ "parametros": {
+  "NX": 100,
+  "NY": 10,
+  "N": 2222,
+  "UIN": 1.0,
+  "VIN": 0.2,
+  "VY0": 0.2,
+  "tol_newton": 1e-14,
+  "tol_lineal": 1e-10,
+  "rep": 3
+ },
+ "verificaciones": {
+  "dif_9_casos": 2.220446049250313e-16,
+  "err_jacobiano": 3.3259528005218937e-11,
+  "err_forma_matricial": 2.5294459303409323e-16,
+  "dif_vs_inversa": {
+   "Richardson": 1.5408596906676705e-09,
+   "Jacobi": 1.5420857678836894e-09,
+   "Gauss-Seidel": 1.5140951581911172e-09
+  }
+ },
+ "estructura": {
+  "X0": {
+   "nnz": 12884,
+   "densidad": 0.002609531880280737,
+   "ancho_banda_UU": 11,
+   "asim_max": 0.24875000000000003,
+   "asim_rel_frob": 0.18737310177070715,
+   "lam_min_parte_simetrica": 0.01588827242154275,
+   "filas_dominantes_debil": 0.19801980198019803,
+   "filas_dominantes_estricta": 0.19801980198019803,
+   "min_diag_menos_off": -0.0025000000000001688,
+   "diag_min": 0.975,
+   "diag_max": 1.025,
+   "lam_re_min": 0.019406387516644686,
+   "lam_re_max": 1.9780931416710574,
+   "lam_im_max": 8.38151150957979e-05,
+   "rho_richardson": 0.9805936124833553,
+   "rho_jacobi": 0.9805449951170837,
+   "rho_gs": 0.9614684874491828,
+   "cond2": 119.67190549427845,
+   "iter_predichas_jacobi": 1171.993203014128,
+   "iter_predichas_gs": 585.9966015073909,
+   "iter_predichas_richardson": 1174.9583416778617
+  },
+  "solucion": {
+   "nnz": 12884,
+   "densidad": 0.002609531880280737,
+   "ancho_banda_UU": 11,
+   "asim_max": 0.24262774340500554,
+   "asim_rel_frob": 0.06203833625017855,
+   "lam_min_parte_simetrica": 0.013589804166408497,
+   "filas_dominantes_debil": 0.25967596759675965,
+   "filas_dominantes_estricta": 0.25967596759675965,
+   "min_diag_menos_off": -0.08790342719304389,
+   "diag_min": 0.9236835978917781,
+   "diag_max": 1.0204073199491057,
+   "lam_re_min": 0.017133964978107347,
+   "lam_re_max": 1.9826378845003274,
+   "lam_im_max": 0.0022985930730577745,
+   "rho_richardson": 0.9828660350218872,
+   "rho_jacobi": 0.9828486700651248,
+   "rho_gs": 0.9659915082487707,
+   "cond2": 122.72247669430847,
+   "iter_predichas_jacobi": 1330.9649854385414,
+   "iter_predichas_gs": 665.4824927189953,
+   "iter_predichas_richardson": 1332.3256295279334
+  }
+ },
+ "costo": {
+  "A": {
+   "etiqueta": "A: inversa (Avance 2)",
+   "newton": 5,
+   "iter_lineal_total": 0,
+   "matvec_total": 0,
+   "tiempo_s": 2.382050199998048,
+   "flops": 109755823320.0,
+   "memoria_bytes": 78996544.0,
+   "convergio": true
+  },
+  "Richardson": {
+   "etiqueta": "Richardson",
+   "newton": 5,
+   "iter_lineal_total": 5695,
+   "matvec_total": 5700,
+   "tiempo_s": 0.17581170000266866,
+   "flops": 222847780.0,
+   "memoria_bytes": 159984.0,
+   "convergio": true
+  },
+  "Jacobi": {
+   "etiqueta": "Jacobi",
+   "newton": 5,
+   "iter_lineal_total": 5659,
+   "matvec_total": 5664,
+   "tiempo_s": 0.18486809999922116,
+   "flops": 221440180.0,
+   "memoria_bytes": 177760.0,
+   "convergio": true
+  },
+  "Gauss-Seidel": {
+   "etiqueta": "Gauss-Seidel",
+   "newton": 5,
+   "iter_lineal_total": 2820,
+   "matvec_total": 5640,
+   "tiempo_s": 1.8852823999986867,
+   "flops": 170395680.0,
+   "memoria_bytes": 142208.0,
+   "convergio": true
+  }
+ },
+ "dif_solucion_vs_A": {
+  "A": 0.0,
+  "Richardson": 5.551115123125783e-16,
+  "Jacobi": 4.440892098500626e-16,
+  "Gauss-Seidel": 4.440892098500626e-16
+ },
+ "ordenes_newton": {
+  "A": [
+   1.7397830048100935,
+   1.9826247581489682,
+   2.0425162685055214
+  ],
+  "Richardson": [
+   1.7397830047225002,
+   1.9826247573754707,
+   2.0425162290591143
+  ],
+  "Jacobi": [
+   1.7397830047268585,
+   1.9826247573938436,
+   2.042516230877125
+  ],
+  "Gauss-Seidel": [
+   1.7397830048252008,
+   1.982624757954,
+   2.0425162882523797
+  ]
+ },
+ "factores_lineales": {
+  "Richardson": [
+   0.9805138081459115,
+   0.9808968427577938,
+   0.9805977592280104,
+   0.9793805955928868,
+   0.9782569260838476
+  ],
+  "Jacobi": [
+   0.980465568131616,
+   0.9808187377870077,
+   0.9804402204680874,
+   0.9791958549850368,
+   0.9780962085162173
+  ],
+  "Gauss-Seidel": [
+   0.959310580301607,
+   0.9629241753925365,
+   0.9596968000587618,
+   0.9594172924785739,
+   0.9581705778118125
+  ]
+ },
+ "elegido": "Gauss-Seidel",
+ "por_direcciones": {
+  "radios": {
+   "rho_richardson_U": 0.9805921691117938,
+   "rho_jacobi_U": 0.9805435468118625,
+   "rho_gs_U": 0.961465647194367,
+   "rho_richardson_V": 0.9780945844519184,
+   "rho_jacobi_V": 0.978094521904188,
+   "rho_gs_V": 0.9566688937789855
+  },
+  "costo": {
+   "A": {
+    "newton": 15,
+    "iter_lineal_total": 0,
+    "tiempo_s": 5.87252989999979,
+    "convergio": true,
+    "F_final": 6.4384261810879195e-15,
+    "dif_vs_acoplado": 1.247890679678676e-13
+   },
+   "Richardson": {
+    "newton": 15,
+    "iter_lineal_total": 18183,
+    "tiempo_s": 3.3394452999964415,
+    "convergio": true,
+    "F_final": 6.436691457611943e-15,
+    "dif_vs_acoplado": 1.255662240851052e-13
+   },
+   "Jacobi": {
+    "newton": 15,
+    "iter_lineal_total": 18127,
+    "tiempo_s": 3.5780258999966463,
+    "convergio": true,
+    "F_final": 6.509549843602969e-15,
+    "dif_vs_acoplado": 1.2501111257279263e-13
+   },
+   "Gauss-Seidel": {
+    "newton": 15,
+    "iter_lineal_total": 8918,
+    "tiempo_s": 5.899760199999946,
+    "convergio": true,
+    "F_final": 6.404599073306372e-15,
+    "dif_vs_acoplado": 1.2445600106048005e-13
+   }
+  }
+ },
+ "ranking_iteraciones": [
+  "Gauss-Seidel",
+  "Jacobi",
+  "Richardson"
+ ],
+ "ranking_tiempo": [
+  "Richardson",
+  "Jacobi",
+  "Gauss-Seidel"
+ ],
+ "ranking_flops": [
+  "Gauss-Seidel",
+  "Jacobi",
+  "Richardson"
+ ],
+ "criterio": "iteraciones, confirmado con operaciones",
+ "aplicables": [
+  "Richardson",
+  "Jacobi",
+  "Gauss-Seidel"
+ ],
+ "newton": {
+  "A": [
+   {
+    "k": 1,
+    "F_antes": 0.27624999999999994,
+    "H_inf": 0.780253814559994,
+    "lineal_convergio": true,
+    "F_inf": 0.026364793822721982,
+    "F_2": 0.1369692142892604,
+    "iter_lineal": 0,
+    "matvec": 0,
+    "vec": 0,
+    "t_paso": 0.4343009999993228,
+    "residuo_real": 0.0,
+    "memoria_floats": 0
+   },
+   {
+    "k": 2,
+    "F_antes": 0.026364793822721982,
+    "H_inf": 0.2118939030636973,
+    "lineal_convergio": true,
+    "F_inf": 0.0007540489508379679,
+    "F_2": 0.0059031348232748155,
+    "iter_lineal": 0,
+    "matvec": 0,
+    "vec": 0,
+    "t_paso": 0.4852306000011595,
+    "residuo_real": 0.0,
+    "memoria_floats": 0
+   },
+   {
+    "k": 3,
+    "F_antes": 0.0007540489508379679,
+    "H_inf": 0.023015531556174824,
+    "lineal_convergio": true,
+    "F_inf": 1.962130243355069e-05,
+    "F_2": 0.00010010375037938864,
+    "iter_lineal": 0,
+    "matvec": 0,
+    "vec": 0,
+    "t_paso": 0.4178850999996939,
+    "residuo_real": 0.0,
+    "memoria_floats": 0
+   },
+   {
+    "k": 4,
+    "F_antes": 1.962130243355069e-05,
+    "H_inf": 0.0002586217890464596,
+    "lineal_convergio": true,
+    "F_inf": 3.6962945777069267e-09,
+    "F_2": 1.3863062900216017e-08,
+    "iter_lineal": 0,
+    "matvec": 0,
+    "vec": 0,
+    "t_paso": 0.5130833999992319,
+    "residuo_real": 0.0,
+    "memoria_floats": 0
+   },
+   {
+    "k": 5,
+    "F_antes": 3.6962945777069267e-09,
+    "H_inf": 2.6628157597467682e-08,
+    "lineal_convergio": true,
+    "F_inf": 2.411265631607762e-16,
+    "F_2": 7.73166050513194e-16,
+    "iter_lineal": 0,
+    "matvec": 0,
+    "vec": 0,
+    "t_paso": 0.5315500999986398,
+    "residuo_real": 0.0,
+    "memoria_floats": 0
+   }
+  ],
+  "Richardson": [
+   {
+    "k": 1,
+    "F_antes": 0.27624999999999994,
+    "H_inf": 0.7802538145599935,
+    "lineal_convergio": true,
+    "F_inf": 0.026364793822722072,
+    "F_2": 0.13696921427997633,
+    "iter_lineal": 1171,
+    "matvec": 1172,
+    "vec": 3515,
+    "t_paso": 0.03514710000126797,
+    "residuo_real": 9.82424363030722e-11,
+    "memoria_floats": 19998
+   },
+   {
+    "k": 2,
+    "F_antes": 0.026364793822722072,
+    "H_inf": 0.21189390305189676,
+    "lineal_convergio": true,
+    "F_inf": 0.0007540489503904369,
+    "F_2": 0.005903134819235964,
+    "iter_lineal": 1194,
+    "matvec": 1195,
+    "vec": 3584,
+    "t_paso": 0.03595410000161792,
+    "residuo_real": 9.960106253826576e-11,
+    "memoria_floats": 19998
+   },
+   {
+    "k": 3,
+    "F_antes": 0.0007540489503904369,
+    "H_inf": 0.023015531557777646,
+    "lineal_convergio": true,
+    "F_inf": 1.9621302398224565e-05,
+    "F_2": 0.00010010375019811621,
+    "iter_lineal": 1176,
+    "matvec": 1177,
+    "vec": 3530,
+    "t_paso": 0.03530679999857966,
+    "residuo_real": 9.846781151283932e-11,
+    "memoria_floats": 19998
+   },
+   {
+    "k": 4,
+    "F_antes": 1.9621302398224565e-05,
+    "H_inf": 0.0002586217895770616,
+    "lineal_convergio": true,
+    "F_inf": 3.6962942134149968e-09,
+    "F_2": 1.3863062265842114e-08,
+    "iter_lineal": 1106,
+    "matvec": 1107,
+    "vec": 3320,
+    "t_paso": 0.03312749999895459,
+    "residuo_real": 9.825476024211387e-11,
+    "memoria_floats": 19998
+   },
+   {
+    "k": 5,
+    "F_antes": 3.6962942134149968e-09,
+    "H_inf": 2.6628162449226608e-08,
+    "lineal_convergio": true,
+    "F_inf": 2.1510571102112408e-16,
+    "F_2": 7.282080903626136e-16,
+    "iter_lineal": 1048,
+    "matvec": 1049,
+    "vec": 3146,
+    "t_paso": 0.033031599999958416,
+    "residuo_real": 9.8780701661498e-11,
+    "memoria_floats": 19998
+   }
+  ],
+  "Jacobi": [
+   {
+    "k": 1,
+    "F_antes": 0.27624999999999994,
+    "H_inf": 0.7802538145599934,
+    "lineal_convergio": true,
+    "F_inf": 0.026364793822721975,
+    "F_2": 0.1369692142799581,
+    "iter_lineal": 1168,
+    "matvec": 1169,
+    "vec": 3506,
+    "t_paso": 0.03789590000087628,
+    "residuo_real": 9.839681237632949e-11,
+    "memoria_floats": 22220
+   },
+   {
+    "k": 2,
+    "F_antes": 0.026364793822721975,
+    "H_inf": 0.21189390305245512,
+    "lineal_convergio": true,
+    "F_inf": 0.0007540489504024591,
+    "F_2": 0.005903134819356081,
+    "iter_lineal": 1189,
+    "matvec": 1190,
+    "vec": 3569,
+    "t_paso": 0.0379782999989402,
+    "residuo_real": 9.977658676661052e-11,
+    "memoria_floats": 22220
+   },
+   {
+    "k": 3,
+    "F_antes": 0.0007540489504024591,
+    "H_inf": 0.02301553155767051,
+    "lineal_convergio": true,
+    "F_inf": 1.9621302398735007e-05,
+    "F_2": 0.00010010375020363957,
+    "iter_lineal": 1166,
+    "matvec": 1167,
+    "vec": 3500,
+    "t_paso": 0.03750270000091405,
+    "residuo_real": 9.931725223995564e-11,
+    "memoria_floats": 22220
+   },
+   {
+    "k": 4,
+    "F_antes": 1.9621302398735007e-05,
+    "H_inf": 0.000258621789562471,
+    "lineal_convergio": true,
+    "F_inf": 3.6962942775997654e-09,
+    "F_2": 1.3863062357743973e-08,
+    "iter_lineal": 1096,
+    "matvec": 1097,
+    "vec": 3290,
+    "t_paso": 0.0361520999995264,
+    "residuo_real": 9.841125640148314e-11,
+    "memoria_floats": 22220
+   },
+   {
+    "k": 5,
+    "F_antes": 3.6962942775997654e-09,
+    "H_inf": 2.662816220768679e-08,
+    "lineal_convergio": true,
+    "F_inf": 2.220446049250313e-16,
+    "F_2": 7.607850631831102e-16,
+    "iter_lineal": 1040,
+    "matvec": 1041,
+    "vec": 3122,
+    "t_paso": 0.034503000000768225,
+    "residuo_real": 9.927466509601572e-11,
+    "memoria_floats": 22220
+   }
+  ],
+  "Gauss-Seidel": [
+   {
+    "k": 1,
+    "F_antes": 0.27624999999999994,
+    "H_inf": 0.7802538145599934,
+    "lineal_convergio": true,
+    "F_inf": 0.026364793822721975,
+    "F_2": 0.1369692142797443,
+    "iter_lineal": 555,
+    "matvec": 1110,
+    "vec": 1110,
+    "t_paso": 0.3703077000009216,
+    "residuo_real": 9.713484906236173e-11,
+    "memoria_floats": 17776
+   },
+   {
+    "k": 2,
+    "F_antes": 0.026364793822721975,
+    "H_inf": 0.2118939030662542,
+    "lineal_convergio": true,
+    "F_inf": 0.0007540489509073807,
+    "F_2": 0.0059031348233973225,
+    "iter_lineal": 610,
+    "matvec": 1220,
+    "vec": 1220,
+    "t_paso": 0.40732310000021243,
+    "residuo_real": 9.798849928034946e-11,
+    "memoria_floats": 17776
+   },
+   {
+    "k": 3,
+    "F_antes": 0.0007540489509073807,
+    "H_inf": 0.023015531555521596,
+    "lineal_convergio": true,
+    "F_inf": 1.962130242724562e-05,
+    "F_2": 0.00010010375041486172,
+    "iter_lineal": 560,
+    "matvec": 1120,
+    "vec": 1120,
+    "t_paso": 0.40352680000069086,
+    "residuo_real": 9.88703717738295e-11,
+    "memoria_floats": 17776
+   },
+   {
+    "k": 4,
+    "F_antes": 1.962130242724562e-05,
+    "H_inf": 0.00025862178915092115,
+    "lineal_convergio": true,
+    "F_inf": 3.696294834446001e-09,
+    "F_2": 1.3863063222746934e-08,
+    "iter_lineal": 556,
+    "matvec": 1112,
+    "vec": 1112,
+    "t_paso": 0.372603199999503,
+    "residuo_real": 9.912730408677338e-11,
+    "memoria_floats": 17776
+   },
+   {
+    "k": 5,
+    "F_antes": 3.696294834446001e-09,
+    "H_inf": 2.66281552341523e-08,
+    "lineal_convergio": true,
+    "F_inf": 2.0469737016526324e-16,
+    "F_2": 6.767829342174027e-16,
+    "iter_lineal": 539,
+    "matvec": 1078,
+    "vec": 1078,
+    "t_paso": 0.35924900000100024,
+    "residuo_real": 9.946857884627097e-11,
+    "memoria_floats": 17776
+   }
+  ]
+ }
+}

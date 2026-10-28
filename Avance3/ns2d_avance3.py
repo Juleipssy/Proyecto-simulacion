@@ -11,6 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt 
 
+#Parametros 
 NX, NY = 100, 10                  
 nx, ny = NX + 1, NY + 1           
 n = nx * ny                       
@@ -20,11 +21,12 @@ C = H_MALLA / (8.0 * NU)
 UIN, VIN = 1.0, 0.2               
 VY0 = 0.2                       
 
-TOL_NEWTON = 1e-14              
+TOL_NEWTON = 1e-14       #Criterio de parada de newton       
 MAXIT_NEWTON = 100
-TOL_LINEAL = 1e-10               
-MAXIT_LINEAL = 20000             
+TOL_LINEAL = 1e-10       #Criterio de parada del sistema lineal
+MAXIT_LINEAL = 20000     #Tope de interaciones internas        
 
+#Modelo en forma de matrices
 def vecinos(M, izq):
     P = np.zeros((nx + 2, ny + 2))
     P[1:-1, 1:-1] = M
@@ -41,6 +43,7 @@ def residuo(U, V):
 
 
 def inicializar():
+    #Inicializacion del avance 2
     col = 1.0 - np.arange(nx) / NX
     U0 = UIN * np.tile(col[:, None], (1, ny))
     V0 = VY0 * np.tile(col[:, None], (1, ny))
@@ -48,6 +51,7 @@ def inicializar():
 
 
 class Coeficientes:
+    #Entradas del jacobiano en forma matricial
     def __init__(self, U, V):
         EU, WU, NU_, SU = vecinos(U, UIN)
         EV, WV, NV, SV = vecinos(V, VIN)
@@ -69,6 +73,7 @@ def desplazar(M):
 
 
 def aplicar_J(c, HU, HV):
+    #Producto JxH en forma matricial para cada nodo
     E, W, Nn, S = desplazar(HU)
     JU = c.dUU * HU + c.dUV * HV + c.aE * E + c.aW * W + c.aN * Nn + c.aS * S
     E, W, Nn, S = desplazar(HV)
@@ -82,6 +87,7 @@ def prod(AU, AV, BU, BV):
 def norma(AU, AV):
     return np.sqrt(prod(AU, AV, AU, AV))
 
+#Jacobiano ensamblado para analizar la estructura y para comparacion
 def empaquetar(U, V):
     return np.concatenate([U.ravel(), V.ravel()])
 
@@ -107,6 +113,7 @@ def jacobiano(U, V):
     add(n + k, n + k + 1, c.aN, hayN); add(n + k, n + k - 1, c.aS, hayS)
     return sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(N, N))
 
+#Metodos iterativos para el sistema lineal
 class Contador:
     def __init__(self):
         self.matvec = 0       
@@ -118,15 +125,18 @@ def resolver_jacobi(c, RU, RV, tol, maxit, **_):
     nR = norma(RU, RV)
     hist = []
     for m in range(maxit + 1):
+        #Suma de los terminos de la diagonal evaluada con H^(m)
         E, W, Nn, S = desplazar(HU)
         SU = c.dUV * HV + c.aE * E + c.aW * W + c.aN * Nn + c.aS * S
         E, W, Nn, S = desplazar(HV)
         SV = c.dVU * HU + c.aE * E + c.aW * W + c.aN * Nn + c.aS * S
         cnt.matvec += 1
+        #Residuo de H^(m)
         rU, rV = RU - SU - c.dUU * HU, RV - SV - c.dVV * HV
         hist.append(norma(rU, rV) / nR); cnt.vec += 2
         if hist[-1] < tol:
             break
+        #Actualizacion de Jacobi 
         HU = (RU - SU) / c.dUU
         HV = (RV - SV) / c.dVV
         cnt.vec += 1
@@ -144,6 +154,7 @@ def resolver_gauss_seidel(c, RU, RV, tol, maxit, **_):
     nR = norma(RU, RV)
     hist = [1.0]                                   
     for m in range(1, maxit + 1):
+        #Barrido de la matriz HU
         for i in range(nx):
             for j in range(ny):
                 s = dUV[i][j] * hv[i][j]
@@ -152,6 +163,7 @@ def resolver_gauss_seidel(c, RU, RV, tol, maxit, **_):
                 if j < NY: s += aN[i][j] * hu[i][j + 1]      
                 if j > 0:  s += aS[i][j] * hu[i][j - 1]      
                 hu[i][j] = (ru[i][j] - s) / dUU[i][j]
+        #Barrido de la matriz HV
         for i in range(nx):
             for j in range(ny):
                 s = dVU[i][j] * hu[i][j]
@@ -161,6 +173,7 @@ def resolver_gauss_seidel(c, RU, RV, tol, maxit, **_):
                 if j > 0:  s += aS[i][j] * hv[i][j - 1]
                 hv[i][j] = (rv[i][j] - s) / dVV[i][j]
         cnt.matvec += 1
+        #Residuo para el criterio de parada 
         HU, HV = np.array(hu), np.array(hv)
         JU, JV = aplicar_J(c, HU, HV)
         hist.append(norma(RU - JU, RV - JV) / nR)
@@ -197,11 +210,12 @@ ITERATIVOS = {
 
 
 
-
+#Metodo de comparacion del avance 2, inversa del jacobiano
 def paso_A_inversa(J, F):
     """Metodo A (Avance 2): X^{k+1} = X^k - J^{-1} F  ->  H = -inv(J) F  (inversa densa con LAPACK)."""
     return -(sla.inv(J.toarray()) @ F)
 
+#Metodo de newton-raphson
 def newton(metodo, U0, V0, tol=TOL_NEWTON, tol_lin=TOL_LINEAL, maxit=MAXIT_NEWTON, acople=True):
     U, V = U0.copy(), V0.copy()
     FU, FV = residuo(U, V)
@@ -252,6 +266,7 @@ def newton(metodo, U0, V0, tol=TOL_NEWTON, tol_lin=TOL_LINEAL, maxit=MAXIT_NEWTO
                 falla_lineal=bool(filas and not filas[-1]["lineal_convergio"]),
                 F_final=float(F_fin), t_total=t_total)
 
+#Analisis de la estructura del jacobiano
 def analizar_jacobiano(U, V, tol_lin):
     J = jacobiano(U, V)
     A = J.toarray()
@@ -259,18 +274,22 @@ def analizar_jacobiano(U, V, tol_lin):
     out["nnz"] = int(J.nnz)
     out["densidad"] = float(J.nnz / N ** 2)
     out["ancho_banda_UU"] = int(ny)
+    #Simetria
     out["asim_max"] = float(np.abs(A - A.T).max())
     out["asim_rel_frob"] = float(np.linalg.norm(A - A.T) / np.linalg.norm(A))
     S = 0.5 * (A + A.T)
     out["lam_min_parte_simetrica"] = float(np.linalg.eigvalsh(S).min())
+    #Dominancia diagonal por filas
     d = np.abs(np.diag(A)); off = np.abs(A).sum(axis=1) - d
     out["filas_dominantes_debil"] = float(np.mean(d >= off - 1e-14))
     out["filas_dominantes_estricta"] = float(np.mean(d > off + 1e-14))
     out["min_diag_menos_off"] = float(np.min(d - off))
     out["diag_min"], out["diag_max"] = float(np.diag(A).min()), float(np.diag(A).max())
+    #Espectro de J
     ev = np.linalg.eigvals(A)
     out["lam_re_min"], out["lam_re_max"] = float(ev.real.min()), float(ev.real.max())
     out["lam_im_max"] = float(np.abs(ev.imag).max())
+    #Radios espectrales de las matrices de iteracion
     I_ = np.eye(N)
     Q = {"richardson": I_,                       
          "jacobi": np.diag(np.diag(A)),         

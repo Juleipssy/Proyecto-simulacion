@@ -1,0 +1,117 @@
+AVANCE 3 — Navier–Stokes 2D: Newton–Raphson + solucion iterativa de J(X^k) H^k = -F(X^k)
+Malla 100x10 (101x11 nodos), N = 2222 ecuaciones; entrada U = 1.0, V = 0.2; h = 1, nu = 1, grad P = 0
+Criterios de parada: Newton ||F||_inf < 1e-14;  sistema lineal ||J H + F||_2/||F||_2 < 1e-10, H^(0) = 0
+
+[0] VERIFICACIONES DEL MODELO Y DE LA FORMA MATRICIAL
+  (a) residuo matricial vs 18 ecuaciones de los 9 casos      : max|dif| = 2.22e-16
+  (b) Jacobiano vs diferencias finitas                      : error relativo max = 3.33e-11
+  (c) J·H en forma matricial vs J ensamblada · [HU ; HV]     : error relativo max = 2.53e-16
+
+    Inicializacion (Avance 2): U0 1.00 -> 0.00,  V0 0.20 -> 0.00 por columnas
+
+[1] ESTRUCTURA DEL JACOBIANO Y METODOS APLICABLES
+  J en X0:
+    nnz = 12884 (densidad 0.2610%);  diagonal en [0.9750, 1.0250]
+    simetria: max|J - J^T| = 2.488e-01,  ||J - J^T||_F/||J||_F = 1.874e-01  -> NO simetrica
+    parte simetrica (J + J^T)/2: lambda_min = 0.0159
+    dominancia diagonal por filas: debil 19.8%, estricta 19.8%, min(|Jii| - sum|Jij|) = -0.0025
+    autovalores de J: Re en [0.0194, 1.9781], max|Im| = 8.38e-05;  cond_2(J) = 119.7
+    radio espectral de G = I - Q^-1 J:  Richardson (Q = I) 0.98059   Jacobi (Q = D) 0.98054   Gauss-Seidel (Q = D + L) 0.96147
+    iteraciones predichas ln(tol)/ln(rho): Richardson 1175, Jacobi 1172, Gauss-Seidel 586
+  J en solucion:
+    nnz = 12884 (densidad 0.2610%);  diagonal en [0.9237, 1.0204]
+    simetria: max|J - J^T| = 2.426e-01,  ||J - J^T||_F/||J||_F = 6.204e-02  -> NO simetrica
+    parte simetrica (J + J^T)/2: lambda_min = 0.0136
+    dominancia diagonal por filas: debil 26.0%, estricta 26.0%, min(|Jii| - sum|Jij|) = -0.0879
+    autovalores de J: Re en [0.0171, 1.9826], max|Im| = 2.30e-03;  cond_2(J) = 122.7
+    radio espectral de G = I - Q^-1 J:  Richardson (Q = I) 0.98287   Jacobi (Q = D) 0.98285   Gauss-Seidel (Q = D + L) 0.96599
+    iteraciones predichas ln(tol)/ln(rho): Richardson 1332, Jacobi 1331, Gauss-Seidel 665
+  gradiente descendente y gradiente conjugado: exigen J simetrica definida positiva (Kincaid 4.7, Lema 1) -> J NO es simetrica: NO se aplican
+
+  (d) cada metodo resuelve J(X0) H = -F(X0): comparacion con la solucion con la inversa
+      Richardson            :  1171 iteraciones, max|H - H_inv|/max|H_inv| = 1.54e-09
+      Jacobi                :  1168 iteraciones, max|H - H_inv|/max|H_inv| = 1.54e-09
+      Gauss-Seidel          :   555 iteraciones, max|H - H_inv|/max|H_inv| = 1.51e-09
+
+[2] NEWTON–RAPHSON CON CADA METODO PARA EL SISTEMA LINEAL
+  A: inversa (Avance 2)   : Newton 5 it., convergio = True, ||F||_inf final = 2.41e-16, iteraciones lineales = [0, 0, 0, 0, 0] (total 0), tiempo (mediana de 3) = 2.3821 s
+  Richardson              : Newton 5 it., convergio = True, ||F||_inf final = 2.15e-16, iteraciones lineales = [1171, 1194, 1176, 1106, 1048] (total 5695), tiempo (mediana de 3) = 0.1758 s
+  Jacobi                  : Newton 5 it., convergio = True, ||F||_inf final = 2.22e-16, iteraciones lineales = [1168, 1189, 1166, 1096, 1040] (total 5659), tiempo (mediana de 3) = 0.1849 s
+  Gauss-Seidel            : Newton 5 it., convergio = True, ||F||_inf final = 2.05e-16, iteraciones lineales = [555, 610, 560, 556, 539] (total 2820), tiempo (mediana de 3) = 1.8853 s
+
+  Comparacion de la solucion final con la de la inversa (A): max|X_metodo - X_A|
+      Richardson            : 5.55e-16
+      Jacobi                : 4.44e-16
+      Gauss-Seidel          : 4.44e-16
+
+  Newton con A: inversa (Avance 2) — k   ||F(X^(k-1))||inf   ||H||inf      ||F(X^k)||inf   it. lineales   t_paso [s]
+      1        2.762e-01     7.803e-01       2.636e-02          0     4.3430e-01
+      2        2.636e-02     2.119e-01       7.540e-04          0     4.8523e-01
+      3        7.540e-04     2.302e-02       1.962e-05          0     4.1789e-01
+      4        1.962e-05     2.586e-04       3.696e-09          0     5.1308e-01
+      5        3.696e-09     2.663e-08       2.411e-16          0     5.3155e-01
+
+  Newton con Richardson — k   ||F(X^(k-1))||inf   ||H||inf      ||F(X^k)||inf   it. lineales   t_paso [s]
+      1        2.762e-01     7.803e-01       2.636e-02       1171     3.5147e-02
+      2        2.636e-02     2.119e-01       7.540e-04       1194     3.5954e-02
+      3        7.540e-04     2.302e-02       1.962e-05       1176     3.5307e-02
+      4        1.962e-05     2.586e-04       3.696e-09       1106     3.3127e-02
+      5        3.696e-09     2.663e-08       2.151e-16       1048     3.3032e-02
+
+  Newton con Jacobi — k   ||F(X^(k-1))||inf   ||H||inf      ||F(X^k)||inf   it. lineales   t_paso [s]
+      1        2.762e-01     7.803e-01       2.636e-02       1168     3.7896e-02
+      2        2.636e-02     2.119e-01       7.540e-04       1189     3.7978e-02
+      3        7.540e-04     2.302e-02       1.962e-05       1166     3.7503e-02
+      4        1.962e-05     2.586e-04       3.696e-09       1096     3.6152e-02
+      5        3.696e-09     2.663e-08       2.220e-16       1040     3.4503e-02
+
+  Newton con Gauss-Seidel — k   ||F(X^(k-1))||inf   ||H||inf      ||F(X^k)||inf   it. lineales   t_paso [s]
+      1        2.762e-01     7.803e-01       2.636e-02        555     3.7031e-01
+      2        2.636e-02     2.119e-01       7.540e-04        610     4.0732e-01
+      3        7.540e-04     2.302e-02       1.962e-05        560     4.0353e-01
+      4        1.962e-05     2.586e-04       3.696e-09        556     3.7260e-01
+      5        3.696e-09     2.663e-08       2.047e-16        539     3.5925e-01
+
+  Orden de convergencia de Newton estimado: A: [1.74, 1.98, 2.04];  Richardson: [1.74, 1.98, 2.04];  Jacobi: [1.74, 1.98, 2.04];  Gauss-Seidel: [1.74, 1.98, 2.04]
+  Factor medio de reduccion del residuo por iteracion lineal (por paso de Newton):
+      Richardson            : [0.9805, 0.9809, 0.9806, 0.9794, 0.9783]
+      Jacobi                : [0.9805, 0.9808, 0.9804, 0.9792, 0.9781]
+      Gauss-Seidel          : [0.9593, 0.9629, 0.9597, 0.9594, 0.9582]
+
+[3] COSTO COMPUTACIONAL: inversa (A) vs metodos iterativos
+    metodo                     Newton  it.lineales  productos J·v   tiempo [s]    FLOPs        memoria [MB]   Newton convergio
+    A: inversa (Avance 2)         5           0             0   2.3821e+00   1.098e+11      78.9965   si
+    Richardson                    5        5695          5700   1.7581e-01   2.228e+08       0.1600   si
+    Jacobi                        5        5659          5664   1.8487e-01   2.214e+08       0.1778   si
+    Gauss-Seidel                  5        2820          5640   1.8853e+00   1.704e+08       0.1422   si
+
+[4] SELECCION entre ['Richardson', 'Jacobi', 'Gauss-Seidel'] (criterio: menor total de iteraciones, confirmado con las operaciones)
+    ranking por iteraciones: Gauss-Seidel (2820) < Jacobi (5659) < Richardson (5695)
+    ranking por tiempo     : Richardson (0.176 s) < Jacobi (0.185 s) < Gauss-Seidel (1.885 s)
+    ranking por FLOPs      : Gauss-Seidel (1.704e+08) < Jacobi (2.214e+08) < Richardson (2.228e+08)
+    metodo elegido: Gauss-Seidel  (las operaciones CONFIRMAN la eleccion)
+    razon de costo inversa / Gauss-Seidel: tiempo = 1.3x, FLOPs = 644x, memoria = 556x
+
+[5] NEWTON POR DIRECCIONES: J_UU H^U = -F^U  y  J_VV H^V = -F^V  (sin el acople J_UV, J_VU)
+    radio espectral por direccion en X0:  Richardson U 0.98059, V 0.97809;  Jacobi U 0.98054, V 0.97809;  Gauss-Seidel U 0.96147, V 0.95667
+  A: inversa (Avance 2)   : Newton 15 it. (acoplado 5), convergio = True, ||F||_inf final = 6.44e-15, iteraciones lineales total 0 (acoplado 0), tiempo = 5.8725 s, max|X - X_A acoplado| = 1.25e-13
+  Richardson              : Newton 15 it. (acoplado 5), convergio = True, ||F||_inf final = 6.44e-15, iteraciones lineales total 18183 (acoplado 5695), tiempo = 3.3394 s, max|X - X_A acoplado| = 1.26e-13
+  Jacobi                  : Newton 15 it. (acoplado 5), convergio = True, ||F||_inf final = 6.51e-15, iteraciones lineales total 18127 (acoplado 5659), tiempo = 3.5780 s, max|X - X_A acoplado| = 1.25e-13
+  Gauss-Seidel            : Newton 15 it. (acoplado 5), convergio = True, ||F||_inf final = 6.40e-15, iteraciones lineales total 8918 (acoplado 2820), tiempo = 5.8998 s, max|X - X_A acoplado| = 1.24e-13
+
+  Newton con Gauss-Seidel por direcciones — k   ||F(X^(k-1))||inf   ||F(X^k)||inf   it. lineales
+      1        2.762e-01       2.546e-02        555
+      2        2.546e-02       1.082e-03        622
+      3        1.082e-03       2.113e-04        585
+      4        2.113e-04       1.923e-05        557
+      5        1.923e-05       1.956e-06        601
+      6        1.956e-06       3.546e-07        626
+      7        3.546e-07       6.362e-08        563
+      8        6.362e-08       3.349e-09        585
+      9        3.349e-09       8.517e-10        616
+     10        8.517e-10       8.339e-11        624
+     11        8.339e-11       1.921e-11        566
+     12        1.921e-11       1.034e-12        598
+     13        1.034e-12       3.156e-13        615
+     14        3.156e-13       2.039e-14        619
+     15        2.039e-14       6.405e-15        586

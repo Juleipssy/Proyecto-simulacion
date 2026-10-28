@@ -1,0 +1,5 @@
+metodo,iteraciones_newton,iteraciones_lineales_total,productos_Jv_total,tiempo_s,flops,memoria_bytes
+A,5,0,0,2.382050e+00,1.097558e+11,78996544
+Richardson,5,5695,5700,1.758117e-01,2.228478e+08,159984
+Jacobi,5,5659,5664,1.848681e-01,2.214402e+08,177760
+Gauss-Seidel,5,2820,5640,1.885282e+00,1.703957e+08,142208
