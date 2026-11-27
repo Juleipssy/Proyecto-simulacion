@@ -15,14 +15,16 @@ from scipy.interpolate import (make_interp_spline, NdBSpline, CubicSpline, RectB
 
 import ns2d_avance3 as a3          
 
-FACTOR = 4                                         
-NX_G, NY_G = a3.NX, a3.NY                          
-NX_F, NY_F = FACTOR * NX_G, FACTOR * NY_G          
-XG = FACTOR * np.arange(NX_G + 1, dtype=float)     
-YG = FACTOR * np.arange(NY_G + 1, dtype=float)    
-XF = np.arange(NX_F + 1, dtype=float)           
-YF = np.arange(NY_F + 1, dtype=float)          
+#Mallas
+FACTOR = 4             #Agrupamiento 4x4                           
+NX_G, NY_G = a3.NX, a3.NY      #Malla reducida                    
+NX_F, NY_F = FACTOR * NX_G, FACTOR * NY_G    #Malla original   
+XG = FACTOR * np.arange(NX_G + 1, dtype=float)     #Nodos de la malla reducida 101
+YG = FACTOR * np.arange(NY_G + 1, dtype=float)     #Nodos de la malla reducida 11
+XF = np.arange(NX_F + 1, dtype=float)        #Nodos de la malla original 401   
+YF = np.arange(NY_F + 1, dtype=float)        #Nodos de la malla original 41  
 
+#Spline cubico natural
 def spline_natural_2d(xs, ys, M):
     bx = make_interp_spline(xs, M, k=3, bc_type="natural", axis=0)        
     by = make_interp_spline(ys, bx.c, k=3, bc_type="natural", axis=1)    
@@ -33,6 +35,7 @@ def evaluar(S, x, y, nu=(0, 0)):
     X, Y = np.meshgrid(x, y, indexing="ij")
     return S(np.stack([X.ravel(), Y.ravel()], axis=-1), nu=nu).reshape(len(x), len(y))
 
+#Spline del libro Cheney y Kincaid, solo para verificar
 def spline_natural_libro(xs, ys_):
     t, y = np.asarray(xs, float), np.asarray(ys_, float)
     n = len(t) - 1
@@ -40,11 +43,11 @@ def spline_natural_libro(xs, ys_):
     b = np.diff(y) / h
     u = np.zeros(n); v = np.zeros(n)
     u[1] = 2 * (h[0] + h[1]); v[1] = 6 * (b[1] - b[0])
-    for i in range(2, n):                                  
+    for i in range(2, n):           #Eliminacion hacia adelante                       
         u[i] = 2 * (h[i] + h[i - 1]) - h[i - 1] ** 2 / u[i - 1]
         v[i] = 6 * (b[i] - b[i - 1]) - h[i - 1] * v[i - 1] / u[i - 1]
     z = np.zeros(n + 1)
-    for i in range(n - 1, 0, -1):                     
+    for i in range(n - 1, 0, -1):     #Eliminacion hacia atras                
         z[i] = (v[i] - h[i] * z[i + 1]) / u[i]
 
     def S(x):
@@ -57,13 +60,14 @@ def spline_natural_libro(xs, ys_):
 
 
 def conteo_ecuaciones():
-    n_x, n_y = NX_G, NY_G                                
+    n_x, n_y = NX_G, NY_G     #Intervalos por direccion                           
     uno_d = 4 * n_x                                      
     celdas = n_x * n_y
     dos_d = 16 * celdas                              
     return dict(una_fila_1d=uno_d, celdas=celdas, por_componente_2d=dos_d, total_UV=2 * dos_d,
                 coef_bspline_por_componente=(n_x + 3) * (n_y + 3), datos_por_componente=(n_x + 1) * (n_y + 1))
 
+#Verificaciones 
 def verificaciones(U, S, log):
     res = {}
     Uf = evaluar(S, XF, YF)
@@ -139,6 +143,7 @@ def validacion(U, V, log):
 
 
 def refleja_simulacion(U, V, Uf, Vf, log):
+    #Comprueba que el campo interpolado conserva lo que que muestra la simulacion
     c = Uf[:, NY_F // 2]
     r = dict(
         rango_U=[float(Uf.min()), float(Uf.max())], rango_U_datos=[float(U.min()), float(U.max())],
@@ -153,6 +158,7 @@ def refleja_simulacion(U, V, Uf, Vf, log):
     log(f"    maximo de cada perfil transversal (x < 100) en y = {r['y_max_perfil'][0]}..{r['y_max_perfil'][1]} (centro del canal)")
     return r
 
+#Mapas
 INK, INK2, GRID = "#0b0b0b", "#52514e", "#e1e0d9"
 
 def _estilo(ax):
@@ -255,6 +261,7 @@ def fig_segunda_derivada(S, ruta):
     _estilo(ax); ax.legend(frameon=False, fontsize=9)
     fig.tight_layout(); fig.savefig(os.path.join(ruta, "fig_segunda_derivada.png"), dpi=170); plt.close(fig)
 
+#Programa principal
 def main():
     ap = argparse.ArgumentParser(description="Avance 4 — spline cubico natural en dos variables hacia la malla 400 x 40")
     ap.add_argument("--out", default="resultados_avance4", help="carpeta de salida")

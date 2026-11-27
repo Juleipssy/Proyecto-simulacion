@@ -1,0 +1,35 @@
+AVANCE 4 — Navier–Stokes 2D: malla reducida 100 x 10 -> malla original 400 x 40 con spline cubico natural 2D
+Malla reducida: 101 x 11 = 1111 nodos (2222 incognitas);  malla original: 401 x 41 = 16441 nodos (32882 incognitas)
+
+[1] SOLUCION EN LA MALLA REDUCIDA: Newton–Raphson + Gauss–Seidel (Avance 3, sin cambios)
+    Newton 5 iteraciones, ||F||_inf = 2.05e-16, iteraciones lineales = 2820, tiempo = 2.01 s
+
+[2] SPLINE CUBICO NATURAL EN DOS VARIABLES: v = S(x, y)
+    escrito pieza por pieza: 1 fila (1D) = 400 ecuaciones;  2D = 1000 celdas x 16 coeficientes = 16000 por componente, 32000 para U y V
+    con B-splines (make_interp_spline + NdBSpline): 1339 coeficientes por componente, en sistemas en banda: 11 de tamano 103 (en x) y 103 de tamano 13 (en y)
+    construir S_U y S_V: 0.9 ms;  evaluar en 16441 nodos: 4.1 ms
+
+[3] VERIFICACIONES (sobre S_U)
+  (a) S(4i, 4j) = U_ij en los 1 111 nodos de la malla reducida      : max|dif| = 2.2e-16
+  (b) condicion natural en los bordes: d2S/dx2 en x = 0 = 1.3e-16, d2S/dx2 en x = 400 = 3.0e-27, d2S/dy2 en y = 0 = 2.8e-17, d2S/dy2 en y = 40 = 7.6e-17   (en el interior la segunda derivada llega a 1.3e-02)
+  (c) a traves de los 99 nodos interiores en x: salto max de d2S/dx2 = 1.8e-10 (continua);  salto max de d3S/dx3 = 3.9e-03 (no continua: un cubico por intervalo)
+  (d) NdBSpline vs CubicSpline(bc_type='natural') primero en x: 5.6e-16;  primero en y: 4.4e-16
+  (e) make_interp_spline(bc_type='natural') vs algoritmo de Cheney y Kincaid 9.2 (fila y = 20 y columna x = 0): max|dif| = 2.2e-16
+    otras funciones cubicas de SciPy (interpolan, pero no imponen la condicion natural):
+    RectBivariateSpline(kx=3, ky=3, s=0)      : max|d2/dx2, d2/dy2| en los bordes = 1.4e-02;  diferencia con el spline natural = 1.2e-02
+    RegularGridInterpolator(method='cubic')   : max|d2/dx2, d2/dy2| en los bordes = no lo expone;  diferencia con el spline natural = 1.2e-02
+
+[4] VALIDACION
+    validacion cruzada (S con los nodos pares, evaluado en los impares):
+    U: spline natural  max = 4.75e-02, rms = 3.31e-03  (entrada x <= 16: 4.75e-02; resto: 4.65e-03);   referencia bilineal  max = 7.33e-02, rms = 6.90e-03
+    V: spline natural  max = 9.51e-03, rms = 6.62e-04  (entrada x <= 16: 9.51e-03; resto: 9.30e-04);   referencia bilineal  max = 1.47e-02, rms = 1.38e-03
+    ¿el mapa refleja lo simulado?
+    rango de U: datos [4.16e-12, 0.9846] -> interpolado [4.16e-12, 0.9854]  (rebase 0.08%; ningun valor negativo)
+    linea central y = 20: puntos donde U crece hacia aguas abajo = 0 (decrece en todo el canal)
+    relacion V = 0.2 U de la simulacion: datos 5.6e-17, interpolado 1.4e-16
+    maximo de cada perfil transversal (x < 100) en y = 20..22 (centro del canal)
+
+[5] RESULTADOS EN LA MALLA ORIGINAL 400 x 40
+    U max = 0.9854, V max = 0.1971, rapidez max = 1.0049
+    linea central: U < 0.5 desde x = 33, U < 0.05 desde x = 78, U < 0.01 desde x = 103
+    rapidez en la linea central: x = 200 -> 1.8e-05,  x = 400 -> 1.6e-11

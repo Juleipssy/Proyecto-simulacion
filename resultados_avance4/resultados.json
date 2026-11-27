@@ -1,0 +1,90 @@
+{
+ "solucion_reducida": {
+  "newton": 5,
+  "F_final": 2.0469737016526324e-16,
+  "tiempo_s": 2.0064675999965402
+ },
+ "ecuaciones": {
+  "una_fila_1d": 400,
+  "celdas": 1000,
+  "por_componente_2d": 16000,
+  "total_UV": 32000,
+  "coef_bspline_por_componente": 1339,
+  "datos_por_componente": 1111
+ },
+ "tiempos_spline_s": {
+  "construir": 0.0009105999997700565,
+  "evaluar": 0.004105500000150641
+ },
+ "verificaciones": {
+  "nodos": 2.220446049250313e-16,
+  "natural": {
+   "d2S/dx2 en x = 0": 1.3183898417423734e-16,
+   "d2S/dx2 en x = 400": 3.0292258760486853e-27,
+   "d2S/dy2 en y = 0": 2.7755575615628914e-17,
+   "d2S/dy2 en y = 40": 7.638204305160379e-17
+  },
+  "d2_interior_max": 0.013469258572117948,
+  "salto_d2": 1.7926028326661902e-10,
+  "salto_d3": 0.003912705198691349,
+  "vs_cubicspline_xy": 5.551115123125783e-16,
+  "vs_cubicspline_yx": 4.440892098500626e-16,
+  "vs_libro": 2.220446049250313e-16
+ },
+ "otras_funciones": {
+  "RectBivariateSpline(kx=3, ky=3, s=0)": {
+   "d2_borde": 0.014177307524231898,
+   "dif": 0.011754643164695322
+  },
+  "RegularGridInterpolator(method='cubic')": {
+   "d2_borde": null,
+   "dif": 0.011756068537287057
+  }
+ },
+ "validacion_cruzada": {
+  "U": {
+   "max": 0.047535747664085526,
+   "rms": 0.0033102328877490893,
+   "max_entrada": 0.047535747664085526,
+   "max_resto": 0.004649792918136109,
+   "lineal_max": 0.07333306059325839,
+   "lineal_rms": 0.006897075156832085
+  },
+  "V": {
+   "max": 0.009507149532817144,
+   "rms": 0.0006620465775498199,
+   "max_entrada": 0.009507149532817144,
+   "max_resto": 0.0009299585836272661,
+   "lineal_max": 0.014666612118651695,
+   "lineal_rms": 0.0013794150313664176
+  }
+ },
+ "refleja_simulacion": {
+  "rango_U": [
+   4.1604632049915286e-12,
+   0.9854153901337889
+  ],
+  "rango_U_datos": [
+   4.1604632049915286e-12,
+   0.9846345856954293
+  ],
+  "rebase_rel": 0.0007929890435561189,
+  "centro_crece": 0,
+  "relacion_V_U": 1.3877787807814457e-16,
+  "relacion_V_U_datos": 5.551115123125783e-17,
+  "y_max_perfil": [
+   20,
+   22
+  ]
+ },
+ "resultado": {
+  "U_max": 0.9854153901337889,
+  "V_max": 0.19708307802675779,
+  "rapidez_max": 1.0049304606573672,
+  "x_U_05": 33.0,
+  "x_U_005": 78.0,
+  "x_U_001": 103.0,
+  "rapidez_x200": 1.8154712974742094e-05,
+  "rapidez_x400": 1.639313912944052e-11
+ }
+}
